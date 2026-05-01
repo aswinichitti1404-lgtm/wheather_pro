@@ -1,0 +1,375 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 3rem;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+    }
+
+    .dashboard-header h2 {
+        font-size: 2.8rem;
+        background: linear-gradient(to right, #ffffff, #93c5fd);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 800;
+    }
+
+    /* Summary Cards */
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 3rem;
+    }
+
+    .summary-card {
+        padding: 1.5rem;
+        text-align: center;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transition: transform 0.3s ease;
+    }
+
+    .summary-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--secondary-color);
+    }
+
+    .summary-val {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #60a5fa;
+        margin-bottom: 0.5rem;
+    }
+
+    .summary-label {
+        font-size: 0.9rem;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 2.5rem;
+    }
+
+    .section-title {
+        font-size: 1.6rem;
+        margin-bottom: 2rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+    }
+
+    .section-title i {
+        color: #60a5fa;
+    }
+
+    /* Alert Management */
+    .alert-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 15px;
+        padding: 1.5rem;
+        margin-bottom: 1.2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: all 0.3s ease;
+    }
+
+    .alert-card:hover {
+        transform: translateX(10px);
+        background: rgba(255, 255, 255, 0.07);
+        border-color: rgba(37, 117, 252, 0.5);
+    }
+
+    .alert-icon-box {
+        width: 50px;
+        height: 50px;
+        background: rgba(37, 117, 252, 0.1);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: #60a5fa;
+        margin-right: 1.2rem;
+    }
+
+    .alert-info-main {
+        display: flex;
+        align-items: center;
+        flex: 1;
+    }
+
+    .alert-details h4 {
+        font-size: 1.3rem;
+        margin-bottom: 0.3rem;
+    }
+
+    .alert-details p {
+        color: #94a3b8;
+        font-size: 0.95rem;
+    }
+
+    .delete-btn {
+        background: rgba(239, 68, 68, 0.1);
+        color: #ef4444;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        padding: 0.6rem 1.2rem;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .delete-btn:hover {
+        background: #ef4444;
+        color: white;
+        transform: scale(1.05);
+    }
+
+    /* Notifications */
+    .notification-item {
+        padding: 1.5rem;
+        border-left: 4px solid #60a5fa;
+        background: rgba(255, 255, 255, 0.03);
+        margin-bottom: 1rem;
+        border-radius: 0 15px 15px 0;
+        display: flex;
+        gap: 1.2rem;
+        align-items: flex-start;
+        transition: background 0.3s ease;
+    }
+
+    .notification-item:hover {
+        background: rgba(255, 255, 255, 0.06);
+    }
+
+    .note-icon {
+        font-size: 1.4rem;
+        color: #f59e0b;
+        margin-top: 0.2rem;
+    }
+
+    .note-content {
+        flex: 1;
+    }
+
+    .note-msg {
+        font-size: 1.05rem;
+        line-height: 1.5;
+        margin-bottom: 0.5rem;
+    }
+    
+    .notification-time {
+        font-size: 0.85rem;
+        color: #64748b;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    .delete-note {
+        opacity: 0;
+        color: #64748b;
+        transition: all 0.3s ease;
+        padding: 0.5rem;
+        cursor: pointer;
+    }
+
+    .notification-item:hover .delete-note {
+        opacity: 1;
+        color: #ef4444;
+    }
+
+    .clear-btn {
+        font-size: 0.8rem;
+        color: #94a3b8;
+        text-decoration: none;
+        padding: 0.4rem 0.8rem;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 6px;
+        transition: all 0.3s ease;
+    }
+
+    .clear-btn:hover {
+        background: rgba(239, 68, 68, 0.1);
+        color: #ef4444;
+        border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    @media (max-width: 992px) {
+        .dashboard-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="dashboard-header">
+    <h2>Welcome back, {{ session['user_name'] }}!</h2>
+    <div style="display: flex; gap: 1rem;">
+        <a href="{{ url_for('simulate') }}" class="btn" style="background: linear-gradient(45deg, #f59e0b, #ef4444);">
+            <i class="fa-solid fa-bolt"></i> Run Simulation
+        </a>
+        <a href="{{ url_for('index') }}" class="btn btn-outline">
+            <i class="fa-solid fa-house"></i> View Home
+        </a>
+    </div>
+</div>
+
+<!-- Summary Stats -->
+<div class="summary-grid">
+    <div class="glass-card summary-card">
+        <div class="summary-val">{{ alerts|length }}</div>
+        <div class="summary-label">Active Alerts</div>
+    </div>
+    <div class="glass-card summary-card">
+        <div class="summary-val">{{ notifications|length }}</div>
+        <div class="summary-label">Total Notifications</div>
+    </div>
+    <div class="glass-card summary-card">
+        <div class="summary-val">
+            {% if alerts %}
+                {{ alerts|map(attribute='city')|list|unique|list|length }}
+            {% else %}0{% endif %}
+        </div>
+        <div class="summary-label">Cities Monitored</div>
+    </div>
+    <div class="glass-card summary-card">
+        <div class="summary-val" style="color: #22c55e;">Online</div>
+        <div class="summary-label">System Status</div>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <!-- Left Column: Add Alert -->
+    <div>
+        <div class="glass-card" style="position: sticky; top: 120px;">
+            <h3 class="section-title"><i class="fa-solid fa-plus-circle"></i> New Alert Rule</h3>
+            <form action="{{ url_for('add_alert') }}" method="POST">
+                <div class="form-group">
+                    <label for="city">Target City</label>
+                    <div style="position: relative;">
+                        <i class="fa-solid fa-location-dot" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: #64748b;"></i>
+                        <input type="text" id="city" name="city" class="form-control" style="padding-left: 2.8rem;" required placeholder="e.g., Tokyo">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="condition">Weather Trigger</label>
+                    <select id="condition" name="condition" class="form-control">
+                        <option value="">Any Condition Change</option>
+                        <option value="Sunny">Clear Skies ☀️</option>
+                        <option value="Rain">Rainfall 🌧️</option>
+                        <option value="Storm">Thunderstorms ⛈️</option>
+                        <option value="Snow">Snowfall ❄️</option>
+                        <option value="Cloudy">Cloudy Weather ☁️</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="temp_threshold">Temp Threshold (°C)</label>
+                    <div style="position: relative;">
+                        <i class="fa-solid fa-temperature-arrow-up" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: #64748b;"></i>
+                        <input type="number" id="temp_threshold" name="temp_threshold" class="form-control" style="padding-left: 2.8rem;" placeholder="Alert if temp exceeds...">
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn" style="width: 100%; padding: 1rem; margin-top: 1rem;">
+                    Create Rule <i class="fa-solid fa-check-circle" style="margin-left: 0.5rem;"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Right Column: Active Alerts & Notifications -->
+    <div>
+        <div class="glass-card" style="margin-bottom: 2.5rem;">
+            <h3 class="section-title"><i class="fa-solid fa-bell-concierge"></i> Monitored Locations</h3>
+            {% if alerts %}
+                {% for alert in alerts %}
+                <div class="alert-card">
+                    <div class="alert-info-main">
+                        <div class="alert-icon-box">
+                            <i class="fa-solid fa-location-crosshairs"></i>
+                        </div>
+                        <div class="alert-details">
+                            <h4>{{ alert.city }}</h4>
+                            <p>
+                                {% if alert.condition %}<i class="fa-solid fa-cloud-bolt"></i> {{ alert.condition }}{% endif %}
+                                {% if alert.condition and alert.temp_threshold %} • {% endif %}
+                                {% if alert.temp_threshold %}<i class="fa-solid fa-temperature-high"></i> >= {{ alert.temp_threshold }}°C{% endif %}
+                                {% if not alert.condition and not alert.temp_threshold %}Monitoring all changes{% endif %}
+                            </p>
+                        </div>
+                    </div>
+                    <a href="{{ url_for('delete_alert', alert_id=alert._id) }}" class="delete-btn" onclick="return confirm('Remove this monitor?')">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </a>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div style="text-align: center; padding: 4rem 0;">
+                    <i class="fa-solid fa-satellite-dish" style="font-size: 3rem; color: #1e293b; margin-bottom: 1rem;"></i>
+                    <p style="color: #64748b;">No active alert rules found. Start by adding one!</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="glass-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h3 class="section-title" style="margin-bottom: 0;"><i class="fa-solid fa-clock-rotate-left"></i> Recent Activity</h3>
+                {% if notifications %}
+                    <a href="{{ url_for('clear_notifications') }}" class="clear-btn" onclick="return confirm('Clear all activity history?')">
+                        <i class="fa-solid fa-broom"></i> Clear All
+                    </a>
+                {% endif %}
+            </div>
+
+            {% if notifications %}
+                {% for note in notifications %}
+                <div class="notification-item">
+                    <div class="note-icon">
+                        {% if 'Temperature' in note.message %}
+                            <i class="fa-solid fa-temperature-high" style="color: #ef4444;"></i>
+                        {% elif 'Condition' in note.message %}
+                            <i class="fa-solid fa-cloud-bolt" style="color: #60a5fa;"></i>
+                        {% else %}
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                        {% endif %}
+                    </div>
+                    <div class="note-content">
+                        <div class="note-msg">{{ note.message }}</div>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span class="notification-time">
+                                <i class="fa-regular fa-clock"></i> {{ note.timestamp.strftime('%b %d, %Y | %H:%M:%S') }}
+                            </span>
+                            <a href="{{ url_for('delete_notification', notification_id=note._id) }}" class="delete-note" title="Remove notification">
+                                <i class="fa-solid fa-xmark"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div style="text-align: center; padding: 4rem 0;">
+                    <i class="fa-solid fa-inbox" style="font-size: 3rem; color: #1e293b; margin-bottom: 1rem;"></i>
+                    <p style="color: #64748b;">No notifications yet. Run a simulation to see it in action.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
